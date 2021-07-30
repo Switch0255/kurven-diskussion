@@ -19,6 +19,7 @@ public class EquationPart {
             constant = Double.parseDouble(strConst);
         }
         else variable = getVariableFromStr(subEquationStr);
+
     }
 
     private Character getVariableFromStr(String subEquationStr) {
@@ -130,13 +131,46 @@ public class EquationPart {
     }
 
     public String getDerivative(){
-        System.out.println(this.toString());
-        return (constant * power) + "" + variable + "^"+(power-1);
+        if(constant == 0.0) return 0.0+"";
+        String returnString = "";
+        if(power == 0) return 0+"";
+        else if(power == 1) returnString = constant+"";
+        else returnString = (constant * power) + "" + variable + "^"+(power-1);
+
+        String derEQ = "";
+        if(operator == '-'){
+            if(returnString.charAt(0)=='-'){
+                for(int i = 1; i<returnString.length(); i++){
+                    derEQ = derEQ + returnString.charAt(i);
+                }
+                return derEQ;
+            }
+            return "-"+returnString;
+        }
+        return returnString;
+
+/*
+        if(power == 1) return operator + ""+ constant + "";
+        if(power == 0) return operator+ "0" + "";
+        String derEq = "" +(constant * power) + "" + variable + "^"+(power-1);
+        System.out.println("DEREQ " + derEq);
+        if(operator == '-'){
+        }
+        return null;
+
+ */
     }
 
     @Override
     public String toString() {
-        if(Character.isLetter(variable)) return operator + "" + constant + "*" +variable + "^"+power;
-        else return operator + "" + constant;
+        if(constant == 0) return 0+"";
+        if(Character.isLetter(variable)){
+            if(operator == '-') return operator + "" + constant + "*" +variable + "^"+power;
+            else return constant + "*" + variable +"^"+power;
+        }
+        else {
+            if(operator == '-') return operator + "" + constant;
+            return constant+"";
+        }
     }
 }

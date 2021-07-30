@@ -46,11 +46,29 @@ public class Equation {
         return answer;
     }
 
+    public String getDerivative(){
+        String equationDerivative = "";
+        for(EquationPart eq : equationPartsList){
+            String partDerivative = eq.getDerivative();
+            if(partDerivative.charAt(0) == '-'){
+                equationDerivative = equationDerivative + partDerivative;
+            }
+            else {
+                if(equationDerivative.equals("")) equationDerivative = equationDerivative + partDerivative;
+                else equationDerivative = equationDerivative + "+" + partDerivative;
+            }
+
+        }
+        return equationDerivative;
+    }
+
     @Override
     public String toString() {
         String equation = "";
         for(EquationPart eqP : equationPartsList){
-            equation = equation + eqP.toString();
+            if(eqP.toString().charAt(0)=='-') equation = equation + eqP.toString();
+            else if(eqP.toString().equals("0")) continue;
+            else equation = equation + "+"+eqP.toString();
         }
         return equation;
     }

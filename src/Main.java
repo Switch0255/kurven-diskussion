@@ -5,23 +5,19 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String [] args) throws IOException {
-/*
-        Equation eq = new Equation("1-x^-1");
 
-        FileWriter fileWriter = new FileWriter("data.txt");
-        StringBuffer stringBuffer = new StringBuffer("");
-        for(double i = -10; i < 10; i = i + 0.01){
-            stringBuffer.append(i + " " + eq.calculateValue(i) + "\n");
-            System.out.println(i + "  -  " + eq.calculateValue(i));
-        }
-        fileWriter.write(stringBuffer.toString());
-        fileWriter.close();
-
- */
-
-        EquationPart equationPart = new EquationPart("+2x^");
-        System.out.println(equationPart.getDerivative());
-
+        KurvenDisskussion kurvenDisskussion = new KurvenDisskussion("x^4-x^3+x^2+x-14");
+        System.out.println(" Root Equation  : " + kurvenDisskussion.getRootEqation().toString());
+        kurvenDisskussion.getDerivative();
+        System.out.println(" 1st Derivative : " + kurvenDisskussion.getCurrentEquation().toString());
+        kurvenDisskussion.getDerivative();
+        System.out.println(" 2nd Derivative : " + kurvenDisskussion.getCurrentEquation().toString());
+        kurvenDisskussion.getDerivative();
+        System.out.println(" 3rd Derivative : " + kurvenDisskussion.getCurrentEquation().toString());
+        kurvenDisskussion.getDerivative();
+        System.out.println(" 4th Derivative : " + kurvenDisskussion.getCurrentEquation().toString());
+        kurvenDisskussion.getDerivative();
+        System.out.println(" 5th Derivative : " + kurvenDisskussion.getCurrentEquation().toString());
     }
 
 
