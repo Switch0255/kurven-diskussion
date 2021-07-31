@@ -1,5 +1,6 @@
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Random;
 
 public class KurvenDisskussion {
 
@@ -7,6 +8,26 @@ public class KurvenDisskussion {
     private Equation rootEqation;
     private String currentEquationStr;
     private Equation currentEquation;
+    class Point{
+        double x;
+        double y;
+
+        Point(double x, double y){
+            this.x = x;
+            this.y = y;
+        }
+
+        public double getX() {
+            return x;
+        }
+
+        public double getY() {
+            return y;
+        }
+    }
+    private Point nullstelle;
+    private Point hochpunkt;
+    private Point tiefpunkt;
 
     KurvenDisskussion(String equationString){
         this.rootEquationStr = equationString;
@@ -46,17 +67,49 @@ public class KurvenDisskussion {
         return currentEquation;
     }
 
-    public void getNullStelle(double x){
+    public void calculateExtremePoint(){
+        reset();
+        getDerivative();
+        KurvenDisskussion kd = new KurvenDisskussion(this.currentEquationStr);
+        int random = new Random().nextInt(10);
+        kd.calculateNullStelle(random);
+
+        Point nullPoint = kd.getNullstelle();
+        getDerivative();
+
+        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
+
+        if(calcuatedX > 0){
+            System.out.println("Tief Punkt : (" + nullPoint.getX() + ", " + rootEqation.calculateValue(nullPoint.getX()) + ")");
+        }
+        if(calcuatedX < 0){
+            System.out.println("Hoch Punkt : (" + nullPoint.getX() + ", " + rootEqation.calculateValue(nullPoint.getX()) + ")");
+        }
+
+    }
+
+    public Point getNullstelle() {
+        return nullstelle;
+    }
+
+    public void calculateNullStelle(double x){
         reset();
         getDerivative();
         double start = x;
-        for(int i=0; i<20; i++){
+
+        for(int i=0; i<200; i++){
             if(currentEquation.calculateValue(start)==0) throw new IllegalStateException("Division by Zero");
             double x1 = start - rootEqation.calculateValue(start) / currentEquation.calculateValue(start);
             System.out.println("x : " + start + " ; x1 : " + x1);
-            if(x1==start) break;
+            if(x1==start){
+                nullstelle = new Point(x1, rootEqation.calculateValue(x1));
+                System.out.println("Null Point : ("+nullstelle.getX() + ", " + nullstelle.getY() +")");
+                return;
+            }
             start = x1;
         }
+        nullstelle = new Point(start, rootEqation.calculateValue(start));
+        System.out.println("Null Point : ("+nullstelle.getX() + ", " + nullstelle.getY() +")");
     }
 
 }

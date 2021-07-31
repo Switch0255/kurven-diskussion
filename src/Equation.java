@@ -11,7 +11,7 @@ public class Equation {
     private ArrayList <EquationPart> equationPartsList;
     private Point nullstelle;
     private Point extremPunkt;
-    
+
     public Equation(String equation){
         this.equation = equation;
         init();

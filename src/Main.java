@@ -6,8 +6,10 @@ import java.io.IOException;
 public class Main {
     public static void main(String [] args) throws IOException {
 
-        KurvenDisskussion kurvenDisskussion = new KurvenDisskussion("x^3-1");
-        kurvenDisskussion.getNullStelle(2);
+        KurvenDisskussion kurvenDisskussion = new KurvenDisskussion("x^4-x2-64");
+        kurvenDisskussion.calculateNullStelle(4);
+        //kurvenDisskussion.calculateNullStelle(4);
+        //kurvenDisskussion.calculateExtremePoint();
 
     }
 
