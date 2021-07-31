@@ -1,9 +1,5 @@
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.TreeMap;
 
 public class KurvenDisskussion {
 
@@ -49,4 +45,18 @@ public class KurvenDisskussion {
     public Equation getCurrentEquation() {
         return currentEquation;
     }
+
+    public void getNullStelle(double x){
+        reset();
+        getDerivative();
+        double start = x;
+        for(int i=0; i<20; i++){
+            if(currentEquation.calculateValue(start)==0) throw new IllegalStateException("Division by Zero");
+            double x1 = start - rootEqation.calculateValue(start) / currentEquation.calculateValue(start);
+            System.out.println("x : " + start + " ; x1 : " + x1);
+            if(x1==start) break;
+            start = x1;
+        }
+    }
+
 }

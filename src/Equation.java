@@ -1,12 +1,17 @@
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 
 public class Equation {
 
+
     private String equation;
     private EquationPart [] equationParts;
     private ArrayList <EquationPart> equationPartsList;
+    private Point nullstelle;
+    private Point extremPunkt;
+    
     public Equation(String equation){
         this.equation = equation;
         init();
@@ -62,13 +67,18 @@ public class Equation {
         return equationDerivative;
     }
 
+
+
     @Override
     public String toString() {
         String equation = "";
         for(EquationPart eqP : equationPartsList){
             if(eqP.toString().charAt(0)=='-') equation = equation + eqP.toString();
             else if(eqP.toString().equals("0")) continue;
-            else equation = equation + "+"+eqP.toString();
+            else{
+                if(equation.equals("")) equation = equation +eqP.toString();
+                else equation = equation + "+"+eqP.toString();
+            }
         }
         return equation;
     }
