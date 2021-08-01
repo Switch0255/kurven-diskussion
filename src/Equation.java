@@ -1,18 +1,12 @@
-import java.awt.*;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 
-public class Equation {
-
-
+public class Equation implements EquationInterface{
     private String equation;
-    private EquationPart [] equationParts;
     private ArrayList <EquationPart> equationPartsList;
-    private Point nullstelle;
-    private Point extremPunkt;
 
     public Equation(String equation){
+        if(equation == "" || equation == null) throw new IllegalArgumentException("Emtpy Equation");
+        System.out.println(equation);
         this.equation = equation;
         init();
     }
@@ -42,6 +36,11 @@ public class Equation {
         }
     }
 
+    @Override
+    public String getEquationString() {
+        return equation;
+    }
+
     public double calculateValue(double value){
         Double answer = null;
         for(EquationPart eqP : equationPartsList){
@@ -51,7 +50,7 @@ public class Equation {
         return answer;
     }
 
-    public String getDerivative(){
+    public String getDerivativeString(){
         String equationDerivative = "";
         for(EquationPart eq : equationPartsList){
             String partDerivative = eq.getDerivative();
@@ -67,8 +66,6 @@ public class Equation {
         return equationDerivative;
     }
 
-
-
     @Override
     public String toString() {
         String equation = "";
@@ -82,7 +79,4 @@ public class Equation {
         }
         return equation;
     }
-
-
-
 }

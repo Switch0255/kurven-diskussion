@@ -5,12 +5,11 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String [] args) throws IOException {
-
-        KurvenDisskussion kurvenDisskussion = new KurvenDisskussion("x^4-x2-64");
-        kurvenDisskussion.calculateNullStelle(4);
-        //kurvenDisskussion.calculateNullStelle(4);
-        //kurvenDisskussion.calculateExtremePoint();
-
+        KurvenDiskussionInterface kd = new KurvenDiskussion();
+        kd.setEquation("3x^2-x+13");
+        for(Point p : kd.getRootPlotPoints(-100, 100, 0.01)){
+            System.out.println(p.x + "," + p.y);
+        }
     }
 
 
