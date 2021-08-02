@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -284,9 +283,7 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
                     minStellen.add(p);
                 }
             }
-
         }
-
         // Addup everything to a stringbuffer
         StringBuffer kurvenDis = new StringBuffer();
         for(Point p : nullStellen){
@@ -298,7 +295,6 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         for(Point p : maxStellen){
             kurvenDis.append("MAX   : " + p.toString() + "\n");
         }
-
         return kurvenDis.toString();
     }
 
