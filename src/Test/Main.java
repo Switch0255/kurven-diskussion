@@ -8,7 +8,7 @@ import java.awt.*;
 
 public class Main {
 
-    /*
+
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
             public void run() {
@@ -23,9 +23,10 @@ public class Main {
         });
     }
 
-     */
 
+/*
     public static void main(String [] args){
+        String equation = "x^-0.5";
         KurvenDiskussionInterface kd = new KurvenDiskussion(equation);
         System.out.println(kd.getRootEquationString());
         System.out.println(kd.getNullPointString());
@@ -33,6 +34,6 @@ public class Main {
         System.out.println(kd.getMaximaString());
 
     }
-
+*/
 
 }

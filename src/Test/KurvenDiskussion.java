@@ -38,15 +38,15 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     @Override
     public String getNullPointString() {
         reset();
-        calculateNullPoint();
+        calculateNullPoint(random.nextInt(10));
         if(nullPoint == null) return "Null Point could not be calculated";
         return nullPoint.toString();
 
     }
 
-    private void calculateNullPoint() {
+    private void calculateNullPoint(double randomPoint) {
         this.currentEquation = new Equation(getDerivativeString());
-        double start = random.nextInt(10);
+        double start = randomPoint;
         for (int i = 0; i < 200; i++) {
             if (currentEquation.calculateValue(start) == 0) throw new IllegalStateException("Division by Zero");
             double x1 = start - rootEquation.calculateValue(start) / currentEquation.calculateValue(start);
@@ -69,9 +69,9 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         currentEquation =  new Equation(getDerivativeString());
         KurvenDiskussion kd = new KurvenDiskussion(currentEquation.getEquationString());
 
-        kd.calculateNullPoint();
+        kd.calculateNullPoint(random.nextInt(10));
         Point nullPoint = kd.nullPoint;
-
+        if(nullPoint == null) return;
         currentEquation = new Equation(getDerivativeString());
         double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
 
@@ -92,9 +92,9 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         currentEquation =  new Equation(getDerivativeString());
         KurvenDiskussion kd = new KurvenDiskussion(currentEquation.getEquationString());
 
-        kd.calculateNullPoint();
+        kd.calculateNullPoint(random.nextInt(10));
         Point nullPoint = kd.nullPoint;
-
+        if(nullPoint == null) return;
         currentEquation = new Equation(getDerivativeString());
         double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
 
@@ -148,6 +148,7 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
 
     @Override
     public String kurvendiskussion(double from, double to, double step) {
+
         return null;
     }
 
