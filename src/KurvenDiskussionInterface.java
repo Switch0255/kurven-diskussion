@@ -68,4 +68,6 @@ public interface KurvenDiskussionInterface {
     public String getExtremePoint();
 
     public double [][] getDataArray();
+
+
 }
