@@ -2,6 +2,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import org.knowm.xchart.QuickChart;
+import org.knowm.xchart.SwingWrapper;
+import org.knowm.xchart.XYChart;
 
 public class KurvenDiskussionGUI {
 
@@ -12,7 +15,11 @@ public class KurvenDiskussionGUI {
     private JLabel equationInputLabel;
     private JButton btn_calculatePoints;
     private JButton btn_calculateNullPoints;
-    private JButton btn_calculateExtremePoints;
+    private JButton btn_calculateGraph;
+    private JButton btn_calculateMaxima;
+    private JButton btn_calculateMinima;
+    private XYChart chart;
+    private SwingWrapper<XYChart> sw;
 
     public KurvenDiskussionGUI(){
         initialize();
@@ -29,9 +36,48 @@ public class KurvenDiskussionGUI {
 
         JLabel outputLabel = new JLabel();
 
-        btn_calculateExtremePoints = new JButton("Extreme Points");
+        btn_calculateGraph = new JButton("Graph");
+
+        btn_calculateMinima = new JButton("Minima");
+        btn_calculateMinima.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try{
+                    kd.setEquation(equationInputField.getText());
+                    outputLabel.setText(kd.getMinima().toString());
+
+                }
+                catch (IllegalArgumentException eqE){
+                    JOptionPane.showMessageDialog(frame, eqE.getMessage());
+                }
+                catch (IllegalStateException eQx){
+                    outputLabel.setText("Minima Not Found");
+                }
+            }
+        });
+
+        btn_calculateMaxima = new JButton("Maxima");
+        btn_calculateMaxima.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try{
+                    kd.setEquation(equationInputField.getText());
+                    outputLabel.setText(kd.getMaxima().toString());
+                    System.out.println(kd.getMaxima().toString());
+
+                }
+                catch (IllegalArgumentException eqE){
+                    JOptionPane.showMessageDialog(frame, eqE.getMessage());
+                }
+                catch (IllegalStateException eQx){
+                    outputLabel.setText("Maxima Not Found");
+                }
+            }
+        });
+
         btn_calculateNullPoints = new JButton("Null Points");
         btn_calculatePoints = new JButton("Calculate Points");
+
 
         btn_calculatePoints.addActionListener(new ActionListener() {
             @Override
@@ -43,13 +89,48 @@ public class KurvenDiskussionGUI {
         btn_calculateNullPoints.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                kd.setEquation(equationInputField.getText());
-                outputLabel.setText(kd.getNullPoint().toString());
+                try{
+                    kd.setEquation(equationInputField.getText());
+                    outputLabel.setText(kd.getNullPointString());
+
+                }
+                catch (Exception eqE){
+                    JOptionPane.showMessageDialog(frame, eqE.getMessage());
+                }
+            }
+        });
+
+        btn_calculateGraph.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                try{
+                    kd.setEquation(equationInputField.getText());
+                    Thread t = new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            double [][] dataArray = kd.getDataArray();
+                            // Create Chart
+                            chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
+                            // Show it
+                            SwingWrapper<XYChart> sw = new SwingWrapper<XYChart>(chart);
+                            sw.displayChart();
+                        }
+                    });
+                    t.start();
+                }
+                catch (IllegalArgumentException eqE){
+                    JOptionPane.showMessageDialog(frame, eqE.getMessage());
+                }
+
             }
         });
 
         frame.getContentPane().add(equationInputField);
         frame.getContentPane().add(btn_calculateNullPoints);
+        frame.getContentPane().add(btn_calculateGraph);
+        frame.getContentPane().add(btn_calculateMaxima);
+        frame.getContentPane().add(btn_calculateMinima);
         frame.getContentPane().add(outputLabel);
 
     }

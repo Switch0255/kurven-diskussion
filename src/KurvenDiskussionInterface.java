@@ -16,7 +16,7 @@ public interface KurvenDiskussionInterface {
      * Get a null point of the equation.
      * @return
      */
-    public Point getNullPoint();
+    public String getNullPointString();
 
     /**
      * Get a local maxima of the equation
@@ -61,4 +61,11 @@ public interface KurvenDiskussionInterface {
      */
     public void setEquation(String equation);
 
+    /**
+     * Returns the Strings of Extreme Points
+     * @return
+     */
+    public String getExtremePoint();
+
+    public double [][] getDataArray();
 }

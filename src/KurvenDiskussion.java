@@ -1,7 +1,9 @@
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Random;
+
 
 /**
  * This class calculates the null points and maxima and minima of a simple equation.
@@ -14,8 +16,8 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     private String rootEquationString;
     private String currentEquationString;
     private Point nullStelle;
-    private Point tiefPunkt;
-    private Point hochPunkt;
+    private Point minima;
+    private Point maxima;
     private Random random = new Random();
     private ArrayList <Point> pointArrayList;
     public KurvenDiskussion(String equationString){
@@ -56,11 +58,17 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         return pointArrayList;
     }
 
+    @Override
+    public String getNullPointString() {
+        calculateNullStelle(random.nextInt(10));
+        if(this.nullStelle.getY() != 0.0) throw new IllegalStateException("Null point not found");
+        return nullStelle.toString();
+    }
+
     /**
      * Calculates and returns the null point
      * @return nullstelle
      */
-    @Override
     public Point getNullPoint() {
         calculateNullStelle(random.nextInt(1000));
         return nullStelle;
@@ -72,9 +80,9 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
      */
     @Override
     public Point getMaxima() {
-        calculateExtremePoint();
-        if(hochPunkt == null) throw new IllegalStateException("Maxima not found");
-        return hochPunkt;
+        calculateMaxima();
+        if(maxima == null) throw new IllegalStateException("Maxima not found");
+        return maxima;
     }
 
     /**
@@ -83,9 +91,9 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
      */
     @Override
     public Point getMinima() {
-        calculateExtremePoint();
-        if(tiefPunkt == null) throw new IllegalStateException("Minima not found");
-        return tiefPunkt;
+        calculateMinima();
+        if(minima == null) throw new IllegalStateException("Minima not found");
+        return minima;
     }
 
     /**
@@ -103,10 +111,42 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
 
         if(calcuatedX > 0){
-            tiefPunkt = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
+            minima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
         }
         if(calcuatedX < 0){
-            hochPunkt = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
+            maxima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
+        }
+    }
+
+    private void calculateMinima(){
+        reset();
+        currentEquation =  new Equation(getDerivativeString());
+        KurvenDiskussion kd = new KurvenDiskussion(this.currentEquationString);
+        int random = new Random().nextInt(100);
+        kd.calculateNullStelle(random);
+
+        Point nullPoint = kd.getNullPoint();
+        currentEquation = new Equation(getDerivativeString());
+        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
+
+        if(calcuatedX > 0){
+            minima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
+        }
+    }
+
+    private void calculateMaxima(){
+        reset();
+        currentEquation =  new Equation(getDerivativeString());
+        KurvenDiskussion kd = new KurvenDiskussion(this.currentEquationString);
+        int random = new Random().nextInt(100);
+        kd.calculateNullStelle(random);
+
+        Point nullPoint = kd.getNullPoint();
+        currentEquation = new Equation(getDerivativeString());
+        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
+
+        if(calcuatedX < 0){
+            maxima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
         }
     }
 
@@ -150,12 +190,14 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         for(int i=0; i<200; i++){
             if(currentEquation.calculateValue(start)==0) throw new IllegalStateException("Division by Zero");
             double x1 = start - rootEquation.calculateValue(start) / currentEquation.calculateValue(start);
-            if(x1==start){
-                this.nullStelle = new Point(x1, rootEquation.calculateValue(x1));
+            System.out.println("X1 : " + x1 + " -- start : " +start);
+            if(Math.round(x1*1000.0)/1000.0  == Math.round(start*1000.0)/1000.0){
+                this.nullStelle = new Point(Math.round(x1*1000.0)/1000.0, Math.round(rootEquation.calculateValue(x1) *1000.0)/1000.0 );
+                return;
             }
             start = x1;
         }
-        this.nullStelle = new Point(start, rootEquation.calculateValue(start));
+        this.nullStelle = new Point(Math.round(start*1000.0)/1000.0, Math.round(rootEquation.calculateValue(start) *1000.0)/1000.0);
     }
 
     /**
@@ -165,8 +207,9 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         currentEquation = rootEquation;
         currentEquationString = rootEquationString;
         nullStelle = null;
-        tiefPunkt = null;
-        hochPunkt = null;
+        minima = null;
+        maxima = null;
+        pointArrayList = null;
     }
 
     /**
@@ -193,9 +236,55 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
      * @param equation
      */
     @Override
-    public void setEquation(String equation) {
+    public void setEquation(String equation) throws IllegalArgumentException {
+        if(equation.equals("") || equation == null) throw new IllegalArgumentException("Equation is null");
         this.rootEquationString = equation;
         this.rootEquation = new Equation(equation);
         reset();
+    }
+
+    @Override
+    public String getExtremePoint() {
+        calculateExtremePoint();
+        if(minima == null && maxima == null){
+            return "No Extreme points found";
+        }
+        if(minima == null && maxima != null){
+            return "Maxima : " + maxima.toString();
+        }
+        if(maxima == null && minima != null){
+            return "Minima : " + minima.toString();
+        }
+        return "Minima : " + minima.toString() + "\n" + "Maxima : " + maxima.toString();
+    }
+
+    @Override
+    public double[][] getDataArray() {
+        calculatePlotPoints(-10, 10, 0.01);
+        double dataArray[][] = new double[2][pointArrayList.size()];
+        int index = 0;
+        for(Point p : pointArrayList){
+            dataArray[0][index] = p.getX();
+            dataArray[1][index] = p.getY();
+            System.out.println(p.getX() + " " + p.getY());
+            index++;
+        }
+        return dataArray;
+    }
+
+    public void calculatePlotPoints(double from, double to, double step) {
+        if(pointArrayList == null){
+            pointArrayList = new ArrayList<>();
+        }
+        else{
+            while(pointArrayList.size() > 0){
+                pointArrayList.remove(0);
+            }
+        }
+
+        for(double i = from; i <= to; i = i + step){
+            Point point = new Point(Math.round(i *1000.0)/1000.0, Math.round(currentEquation.calculateValue(i) *1000.0)/1000.0 );
+            pointArrayList.add(point);
+        }
     }
 }

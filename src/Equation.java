@@ -5,8 +5,6 @@ public class Equation implements EquationInterface{
     private ArrayList <EquationPart> equationPartsList;
 
     public Equation(String equation){
-        if(equation == "" || equation == null) throw new IllegalArgumentException("Emtpy Equation");
-        System.out.println(equation);
         this.equation = equation;
         init();
     }
