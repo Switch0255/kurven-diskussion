@@ -82,9 +82,19 @@ public class EquationPart implements EquationPartInterface{
         return constant;
     }
 
+    /**
+     * Return the derivation of the part equation.
+     * Formaula:
+     * u(x) = ax^b
+     * u'(x) = ab*x^(b-1)
+     * @return
+     */
     @Override
     public String getDerivativeString() {
+        // Variable is not available or if the power of the variable is 0, then return 0
         if(!Character.isLetter(variable) || variablePower == 0) return "0";
+        // Return a new String of a new Object of the class with constant * variablePower * variable ^ (variablePower-1)
+        // a * b * x ^ (b-1)
         return new EquationPart( (constant * variablePower) + "" + variable + "^" + (variablePower-1)).toString();
     }
 
@@ -94,7 +104,10 @@ public class EquationPart implements EquationPartInterface{
      * @return
      */
     private double calculateValue(double variableValue){
+        // if varibale does not exits, return the constant
         if(!Character.isLetter(variable)) return constant;
+        // Return the constant * variable ^ variablePower
+        // y = ax^b
         return constant * Math.pow(variableValue, variablePower);
     }
 
