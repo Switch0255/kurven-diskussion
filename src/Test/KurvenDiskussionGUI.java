@@ -143,7 +143,7 @@ public class KurvenDiskussionGUI {
             @Override
             public void actionPerformed(ActionEvent e) {
                 kd.setEquation(equationInputField.getText());
-                outputLabel.setText( kd.kurvendiskussion(-100, 100, 0.1));
+                outputLabel.setText( kd.kurvendiskussion());
                 Thread t = new Thread(new Runnable() {
                     @Override
                     public void run() {

@@ -50,7 +50,7 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         for (int i = 0; i < 200; i++) {
             if (currentEquation.calculateValue(start) == 0) throw new IllegalStateException("Division by Zero");
             double x1 = start - rootEquation.calculateValue(start) / currentEquation.calculateValue(start);
-            if (start == x1) {
+            if (Math.abs(start-x1) < 0.000001) {
                 this.nullPoint = new Point(Math.round(x1 * 1000.0) / 1000.0, Math.round(rootEquation.calculateValue(x1) * 1000.0) / 1000.0);
                 return;
             }
@@ -60,16 +60,19 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     @Override
     public String getMaximaString() {
         reset();
-        calculateMaxima();
+        for (int i = -10; i < 10; i++) {
+            calculateMaxima(i);
+            if(maxima != null) break;
+        }
         if(maxima == null) return "Maxima could not be calculated";
         return maxima.toString();
     }
 
-    private void calculateMaxima(){
-        currentEquation =  new Equation(getDerivativeString());
+    private void calculateMaxima(double start){
+        currentEquation =  new Equation(rootEquation.getDerivativeString());
         KurvenDiskussion kd = new KurvenDiskussion(currentEquation.getEquationString());
 
-        kd.calculateNullPoint(random.nextInt(10));
+        kd.calculateNullPoint(start);
         Point nullPoint = kd.nullPoint;
         if(nullPoint == null) return;
         currentEquation = new Equation(getDerivativeString());
@@ -83,16 +86,19 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     @Override
     public String getMinimaString() {
         reset();
-        calculateMinima();
+        for (int i = -10; i < 10; i++) {
+            calculateMinima(i);
+            if(minima != null) break;
+        }
         if(minima == null) return "Minima could not be calculated";
         return minima.toString();
     }
 
-    private void calculateMinima(){
-        currentEquation =  new Equation(getDerivativeString());
+    private void calculateMinima(double start){
+        currentEquation =  new Equation(rootEquation.getDerivativeString());
         KurvenDiskussion kd = new KurvenDiskussion(currentEquation.getEquationString());
 
-        kd.calculateNullPoint(random.nextInt(10));
+        kd.calculateNullPoint(start);
         Point nullPoint = kd.nullPoint;
         if(nullPoint == null) return;
         currentEquation = new Equation(getDerivativeString());
@@ -147,9 +153,68 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     }
 
     @Override
-    public String kurvendiskussion(double from, double to, double step) {
+    public String kurvendiskussion() {
+        ArrayList <Point> nullStellen = new ArrayList<>();
+        ArrayList <Point> maxStellen = new ArrayList<>();
+        ArrayList <Point> minStellen = new ArrayList<>();
+        for(int i = -10; i <=10; i++){
+            reset();
+            nullPoint = null;
+            try {
+                calculateNullPoint(i);
+            }
+            catch (IllegalStateException e){
 
-        return null;
+            }
+            if(nullPoint != null){
+                Point p = new Point(nullPoint.getX(), nullPoint.getY() );
+                if (nullStellen.contains(p)==false){
+                    nullStellen.add(p);
+                }
+            }
+            reset();
+            maxima = null;
+            try {
+                calculateMaxima(i);
+            }
+            catch (IllegalStateException e){
+
+            }
+            if(maxima != null){
+                Point p = new Point(maxima.getX(), maxima.getY() );
+                if(maxStellen.contains(p) == false){
+                    maxStellen.add(p);
+                }
+            }
+            reset();
+            minima = null;
+            try {
+                calculateMinima(i);
+            }
+            catch (IllegalStateException e){
+
+            }
+            if(minima != null){
+                Point p = new Point(minima.getX(), minima.getY() );
+                if(minStellen.contains(p) == false){
+                    minStellen.add(p);
+                }
+            }
+
+        }
+
+        StringBuffer kurvenDis = new StringBuffer();
+        for(Point p : nullStellen){
+            kurvenDis.append("NULL  : " + p.toString() + "\n");
+        }
+        for(Point p : minStellen){
+            kurvenDis.append("MIN   : " + p.toString() + "\n");
+        }
+        for(Point p : maxStellen){
+            kurvenDis.append("MAX   : " + p.toString() + "\n");
+        }
+
+        return kurvenDis.toString();
     }
 
 }

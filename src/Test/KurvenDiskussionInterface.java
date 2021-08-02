@@ -11,8 +11,7 @@ public interface KurvenDiskussionInterface {
 
     public void setEquation(String equationString);
     public void hardreset();
-    public void setFromToStep(double from, double to, double step);
 
-    public String kurvendiskussion(double from, double to, double step);
+    public String kurvendiskussion();
 
 }

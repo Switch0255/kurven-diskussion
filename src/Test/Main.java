@@ -23,17 +23,11 @@ public class Main {
         });
     }
 
-
 /*
     public static void main(String [] args){
-        String equation = "x^-0.5";
+        String equation = "x^3-x^2-20x";
         KurvenDiskussionInterface kd = new KurvenDiskussion(equation);
-        System.out.println(kd.getRootEquationString());
-        System.out.println(kd.getNullPointString());
-        System.out.println(kd.getMinimaString());
-        System.out.println(kd.getMaximaString());
-
+        System.out.println(kd.kurvendiskussion());
     }
 */
-
 }
