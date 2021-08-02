@@ -1,176 +1,101 @@
-public class EquationPart {
 
-    private char operator;
+public class EquationPart implements EquationPartInterface{
     private double constant;
     private char variable;
-    private double power;
+    private double variablePower;
 
-    public EquationPart(String subEquationStr){
-        this.operator = subEquationStr.charAt(0);
-        this.constant = getConstantFromStr(subEquationStr);
-        this.power = getPowerFromStr(subEquationStr);
-        if(getVariableFromStr(subEquationStr) == null){
-            variable = 'x';
-            power = 0;
-            String strConst = "";
-            for(int i = 1; i < subEquationStr.length(); i++){
-                strConst = strConst + subEquationStr.charAt(i);
-            }
-            constant = Double.parseDouble(strConst);
-        }
-        else variable = getVariableFromStr(subEquationStr);
+    private String equationPartString;
 
+    /**
+     * Constructor for the class
+     * @param equationPartString The part of the equation.
+     */
+    public EquationPart(String equationPartString){
+        this.equationPartString = equationPartString;
+        initialize();
     }
 
-    private Character getVariableFromStr(String subEquationStr) {
-        int variablePos = 0;
-        for(int i = 0; i <subEquationStr.length(); i++){
-            if(Character.isLetter(subEquationStr.charAt(i))){
-                variablePos = i;
-                break;
-            }
-        }
-        if(variablePos == 0){
-            return null;
-        }
-        return subEquationStr.charAt(variablePos);
-    }
-
-    private double getPowerFromStr(String subEq){
-        boolean powerFound = false;
-        String power = "";
-        for(int i = 0; i < subEq.length(); i++){
-            if(powerFound){
-                power = power + subEq.charAt(i);
-            }
-            if(subEq.charAt(i) == '^'){
-                powerFound = true;
-            }
-        }
-        if(power.equals("")) power = "1";
-        return Double.parseDouble(power);
-    }
-
-    private double getConstantFromStr(String subEq){
-        int variablePos = 0;
+    /**
+     * Initializes the field of the class
+     */
+    private void initialize(){
+        char [] equationPartStringCharArr = equationPartString.toCharArray();   // Turn the equation to char array
+        StringBuffer constant = new StringBuffer("");
+        StringBuffer powerVariable = new StringBuffer("");
         boolean variableFound = false;
-        String constant = "";
-        for (int i = 0; i < subEq.length(); i++){
-            if(Character.isLetter(subEq.charAt(i))){
+        boolean powerFound = false;
+
+        for(char c : equationPartStringCharArr){
+            if((Character.isDigit(c) || c =='-' || c == '.') && !variableFound) constant.append(c);                         // if the element is a number, and the variable has not been found yet, consider element as a part of constant of the equation
+            if((Character.isDigit(c) || c =='-' || c == '.') && variableFound && powerFound) powerVariable.append(c);       // if the element is a number, and the variable has been found, consider the element as a part of the power of the variable
+            if(c == '^') powerFound = true;                                                                                 // Signal for the start of power for the variable
+            if(Character.isLetter(c)){                                                                                      // if the element of a letter, variable has been found and initialized
+                variable = c;
                 variableFound = true;
-                variablePos = i;
             }
         }
-        if(variableFound){
-            for(int i = 1; i< variablePos; i++){
-                if(Character.isDigit(subEq.charAt(i)) || subEq.charAt(i) == '.') constant = constant + subEq.charAt(i);
-            }
+        this.constant = (constant.toString().equals("")) ? 1 : (constant.toString().equals("-")) ? -1 : Double.parseDouble(constant.toString());    // if no definite constant is found, the constant is one, if the constant is '-' then the the constant is -1
+        this.variablePower = (powerVariable.toString().equals("")) ? 1 : Double.parseDouble(powerVariable.toString());                              // if no definite power is found, the power is one
+    }
+
+    /**
+     * Getter for the given part of the equation
+     * @return
+     */
+    public String getEquationPartString() {
+        return equationPartString;
+    }
+
+    /**
+     * Turn the Object to String
+     * @return
+     */
+    @Override
+    public String toString() {
+        if(constant == 0) return "+0";                                                  // Return 0 if the constant is 0
+        if(variablePower == 0 || !Character.isLetter(variable)){                        // Return only constant if the variable power is 0 or if the the variable does not exist
+            if(constant < 0) return ""+constant;
+            return "+"+constant;
         }
-        if(constant.equals("")) return 1.0;
-        return Double.parseDouble(constant);
+        StringBuffer equationPartString = new StringBuffer("");                         //
+        if(constant > 0) equationPartString.append("+");
+        equationPartString.append(constant + ""+ variable +"^"+variablePower);
+        return equationPartString.toString();
     }
 
-    public EquationPart(char operator, double constant, char variable, double power){
-        this.operator = operator;
-        this.constant = constant;
-        this.variable = variable;
-        this.power = power;
+    /**
+     * Returns the value after calculation of the equation part with a given value for variable
+     * @param variableValue
+     * @return
+     */
+    @Override
+    public double getValue(double variableValue) {
+        return calculateValue(variableValue);
     }
 
-    public EquationPart(){
-        this.operator = '+';
-        this.constant = 0;
-        this.power = 0;
-        this.variable = 'x';
-    }
-
-    public void setConstant(double constant) {
-        this.constant = constant;
-    }
-
+    /**
+     * Getter for the constant
+     * @return constant
+     */
+    @Override
     public double getConstant() {
         return constant;
     }
 
-    public void setOperator(char operator) {
-        this.operator = operator;
-    }
-
-    public char getOperator() {
-        return operator;
-    }
-
-    public void setPower(double power) {
-        this.power = power;
-    }
-
-    public double getPower() {
-        return power;
-    }
-
-    public void setVariable(char variable) {
-        this.variable = variable;
-    }
-
-    public char getVariable() {
-        return variable;
-    }
-
-    public double calculateValue(double varValue){
-        if(Character.isLetter(variable)){
-            if(operator == '-'){
-                return -1 * constant * Math.pow(varValue, power);
-            }
-            return constant * Math.pow(varValue, power);
-        }
-        else return constant;
-    }
-
-    public String calculateValueStr(double varValue){
-        return ""+ calculateValue(varValue);
-    }
-
-    public String getDerivative(){
-        if(constant == 0.0) return 0.0+"";
-        String returnString = "";
-        if(power == 0) return 0+"";
-        else if(power == 1) returnString = constant+"";
-        else returnString = (constant * power) + "" + variable + "^"+(power-1);
-
-        String derEQ = "";
-        if(operator == '-'){
-            if(returnString.charAt(0)=='-'){
-                for(int i = 1; i<returnString.length(); i++){
-                    derEQ = derEQ + returnString.charAt(i);
-                }
-                return derEQ;
-            }
-            return "-"+returnString;
-        }
-        return returnString;
-
-/*
-        if(power == 1) return operator + ""+ constant + "";
-        if(power == 0) return operator+ "0" + "";
-        String derEq = "" +(constant * power) + "" + variable + "^"+(power-1);
-        System.out.println("DEREQ " + derEq);
-        if(operator == '-'){
-        }
-        return null;
-
- */
-    }
-
     @Override
-    public String toString() {
-        if(constant == 0) return 0+"";
-        if(Character.isLetter(variable)){
-            if(operator == '-') return operator + "" + constant + "*" +variable + "^"+power;
-            else return constant + "*" + variable +"^"+power;
-        }
-        else {
-            if(operator == '-') return operator + "" + constant;
-            return constant+"";
-        }
+    public String getDerivativeString() {
+        if(!Character.isLetter(variable) || variablePower == 0) return "0";
+        return new EquationPart( (constant * variablePower) + "" + variable + "^" + (variablePower-1)).toString();
     }
+
+    /**
+     * Calculates the value of the equation with a given variable value
+     * @param variableValue
+     * @return
+     */
+    private double calculateValue(double variableValue){
+        if(!Character.isLetter(variable)) return constant;
+        return constant * Math.pow(variableValue, variablePower);
+    }
+
 }

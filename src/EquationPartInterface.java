@@ -1,4 +1,3 @@
-package Test;
 
 public interface EquationPartInterface {
     public String toString();

@@ -1,3 +1,4 @@
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -41,7 +42,7 @@ public class KurvenDiskussionGUI {
         frame.setBounds(100, 100, 450, 300);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.getContentPane().setLayout(new GridLayout(10,1));
-        kd = new KurvenDiskussion();
+        kd = new KurvenDiskussion("0");
         equationInputField = new JTextField();
         equationInputLabel = new JLabel("Enter your equation");
 
@@ -55,7 +56,7 @@ public class KurvenDiskussionGUI {
             public void actionPerformed(ActionEvent e) {
                 try{
                     kd.setEquation(equationInputField.getText());
-                    outputLabel.setText(kd.getMinima().toString());
+                    outputLabel.setText(kd.getMinimaString());
 
                 }
                 catch (IllegalArgumentException eqE){
@@ -73,8 +74,7 @@ public class KurvenDiskussionGUI {
             public void actionPerformed(ActionEvent e) {
                 try{
                     kd.setEquation(equationInputField.getText());
-                    outputLabel.setText(kd.getMaxima().toString());
-                    System.out.println(kd.getMaxima().toString());
+                    outputLabel.setText(kd.getMaximaString());
 
                 }
                 catch (IllegalArgumentException eqE){
@@ -120,7 +120,7 @@ public class KurvenDiskussionGUI {
                     Thread t = new Thread(new Runnable() {
                         @Override
                         public void run() {
-                            double [][] dataArray = kd.getDataArray();
+                            double [][] dataArray = kd.getPlotData(-10, 10, 0.1);
                             // Create Chart
                             chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
                             // Show it
@@ -137,11 +137,33 @@ public class KurvenDiskussionGUI {
             }
         });
 
+        JButton btn_kd = new JButton("Discuss");
+        btn_kd.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                kd.setEquation(equationInputField.getText());
+                outputLabel.setText( kd.kurvendiskussion());
+                Thread t = new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        double [][] dataArray = kd.getPlotData(-10, 10, 0.1);
+                        // Create Chart
+                        chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
+                        // Show it
+                        SwingWrapper<XYChart> sw = new SwingWrapper<XYChart>(chart);
+                        sw.displayChart();
+                    }
+                });
+                t.start();
+            }
+        });
+
         frame.getContentPane().add(equationInputField);
         frame.getContentPane().add(btn_calculateNullPoints);
         frame.getContentPane().add(btn_calculateGraph);
         frame.getContentPane().add(btn_calculateMaxima);
         frame.getContentPane().add(btn_calculateMinima);
+        frame.getContentPane().add(btn_kd);
         frame.getContentPane().add(outputLabel);
 
     }

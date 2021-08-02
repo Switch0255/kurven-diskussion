@@ -1,10 +1,13 @@
+
+import org.knowm.xchart.QuickChart;
+import org.knowm.xchart.SwingWrapper;
+import org.knowm.xchart.XYChart;
+
 import java.awt.*;
-import java.io.File;
-import java.io.FileFilter;
-import java.io.FileWriter;
-import java.io.IOException;
 
 public class Main {
+
+
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
             public void run() {
@@ -19,5 +22,11 @@ public class Main {
         });
     }
 
-
+/*
+    public static void main(String [] args){
+        String equation = "x^3-x^2-20x";
+        KurvenDiskussionInterface kd = new KurvenDiskussion(equation);
+        System.out.println(kd.kurvendiskussion());
+    }
+*/
 }

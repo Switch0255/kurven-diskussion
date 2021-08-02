@@ -1,288 +1,214 @@
-import java.io.FileWriter;
-import java.io.IOException;
+
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Random;
 
-
-/**
- * This class calculates the null points and maxima and minima of a simple equation.
- * @author Sujaya Shrestha
- */
 public class KurvenDiskussion implements KurvenDiskussionInterface{
 
-    private EquationInterface rootEquation;
-    private EquationInterface currentEquation;
-    private String rootEquationString;
-    private String currentEquationString;
-    private Point nullStelle;
-    private Point minima;
+    private Point nullPoint;
     private Point maxima;
+    private Point minima;
+    private String rootEquationString;
+    private EquationInterface rootEquation;
+    private String currentEquationString;
+    private EquationInterface currentEquation;
     private Random random = new Random();
-    private ArrayList <Point> pointArrayList;
-    public KurvenDiskussion(String equationString){
-        this.rootEquationString = equationString;
-        this.rootEquation = new Equation(equationString);
-        this.currentEquationString = rootEquationString;
-        this.currentEquation = rootEquation;
-    }
 
-    public KurvenDiskussion(){
-        this.rootEquationString = "0";
-        this.rootEquation = new Equation(rootEquationString);
-        reset();
-    }
-
-    /**
-     * Get a list of Points with value from 'from' to 'to' with increament of 'step'
-     * @param from
-     * @param to
-     * @param step
-     * @return
-     */
-    @Override
-    public ArrayList<Point> getRootPlotPoints(double from, double to, double step) {
-        if(pointArrayList == null){
-            pointArrayList = new ArrayList<>();
-        }
-        else{
-            while(pointArrayList.size() > 0){
-                pointArrayList.remove(0);
-            }
-        }
-
-        for(double i = from; i <= to; i = i + step){
-            Point point = new Point(i, currentEquation.calculateValue(i));
-            pointArrayList.add(point);
-        }
-        return pointArrayList;
-    }
-
-    @Override
-    public String getNullPointString() {
-        calculateNullStelle(random.nextInt(10));
-        if(this.nullStelle.getY() != 0.0) throw new IllegalStateException("Null point not found");
-        return nullStelle.toString();
-    }
-
-    /**
-     * Calculates and returns the null point
-     * @return nullstelle
-     */
-    public Point getNullPoint() {
-        calculateNullStelle(random.nextInt(1000));
-        return nullStelle;
-    }
-
-    /**
-     * Calculates and returns the maxima if it is found
-     * @return
-     */
-    @Override
-    public Point getMaxima() {
-        calculateMaxima();
-        if(maxima == null) throw new IllegalStateException("Maxima not found");
-        return maxima;
-    }
-
-    /**
-     * calculates and returns the maxima if it is found
-     * @return
-     */
-    @Override
-    public Point getMinima() {
-        calculateMinima();
-        if(minima == null) throw new IllegalStateException("Minima not found");
-        return minima;
-    }
-
-    /**
-     * Calculates the minima and maxima if it is found
-     */
-    private void calculateExtremePoint(){
-        reset();
-        currentEquation =  new Equation(getDerivativeString());
-        KurvenDiskussion kd = new KurvenDiskussion(this.currentEquationString);
-        int random = new Random().nextInt(100);
-        kd.calculateNullStelle(random);
-
-        Point nullPoint = kd.getNullPoint();
-        currentEquation = new Equation(getDerivativeString());
-        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
-
-        if(calcuatedX > 0){
-            minima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
-        }
-        if(calcuatedX < 0){
-            maxima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
-        }
-    }
-
-    private void calculateMinima(){
-        reset();
-        currentEquation =  new Equation(getDerivativeString());
-        KurvenDiskussion kd = new KurvenDiskussion(this.currentEquationString);
-        int random = new Random().nextInt(100);
-        kd.calculateNullStelle(random);
-
-        Point nullPoint = kd.getNullPoint();
-        currentEquation = new Equation(getDerivativeString());
-        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
-
-        if(calcuatedX > 0){
-            minima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
-        }
-    }
-
-    private void calculateMaxima(){
-        reset();
-        currentEquation =  new Equation(getDerivativeString());
-        KurvenDiskussion kd = new KurvenDiskussion(this.currentEquationString);
-        int random = new Random().nextInt(100);
-        kd.calculateNullStelle(random);
-
-        Point nullPoint = kd.getNullPoint();
-        currentEquation = new Equation(getDerivativeString());
-        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
-
-        if(calcuatedX < 0){
-            maxima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
-        }
-    }
-
-    /**
-     * Calculate the derivative of the Equation and return it as a String
-     * @return String of the derived equation
-     */
-    @Override
-    public String getDerivativeString() {
-        return currentEquation.getDerivativeString();
-    }
-
-    /**
-     * Getter for the original equation
-     * @return
-     */
-    @Override
-    public String getRootEquationString() {
-        return rootEquationString;
-    }
-
-    /**
-     * Sets everything to null
-     */
-    @Override
-    public void hardReset() {
-        this.rootEquationString = "";
-        this.rootEquation = null;
-        reset();
-    }
-
-    /**
-     * Calculates the null point from a given point 'x'
-     * @param x
-     */
-    private void calculateNullStelle(double x){
-        reset();
-        this.currentEquation = new Equation(getDerivativeString());
-        double start = x;
-
-        for(int i=0; i<200; i++){
-            if(currentEquation.calculateValue(start)==0) throw new IllegalStateException("Division by Zero");
-            double x1 = start - rootEquation.calculateValue(start) / currentEquation.calculateValue(start);
-            if(Math.round(x1*1000.0)/1000.0  == Math.round(start*1000.0)/1000.0){
-                this.nullStelle = new Point(Math.round(x1*1000.0)/1000.0, Math.round(rootEquation.calculateValue(x1) *1000.0)/1000.0 );
-                return;
-            }
-            start = x1;
-        }
-        this.nullStelle = new Point(Math.round(start*1000.0)/1000.0, Math.round(rootEquation.calculateValue(start) *1000.0)/1000.0);
-    }
-
-    /**
-     * Sets everything to its root equation
-     */
-    private void reset() {
-        currentEquation = rootEquation;
-        currentEquationString = rootEquationString;
-        nullStelle = null;
-        minima = null;
-        maxima = null;
-        pointArrayList = null;
-    }
-
-    /**
-     * Saves the data generated from calculated points from a range
-     * @throws IOException
-     * @throws IllegalArgumentException
-     */
-    @Override
-    public void saveData() throws IOException, IllegalArgumentException {
-        if(pointArrayList == null){
-            throw new IllegalStateException("The List is Empty. Please calculate the data first.");
-        }
-        FileWriter fileWriter = new FileWriter("data.txt");
-        StringBuffer stringBuffer = new StringBuffer("");
-        for(Point p : pointArrayList){
-            stringBuffer.append(p.getX() + " " + p.getY() + "\n");
-        }
-        fileWriter.write(stringBuffer.toString());
-        fileWriter.close();
-    }
-
-    /**
-     * Sets the equation of Class
-     * @param equation
-     */
-    @Override
-    public void setEquation(String equation) throws IllegalArgumentException {
-        if(equation.equals("") || equation == null) throw new IllegalArgumentException("Equation is null");
+    KurvenDiskussion(String equation){
         this.rootEquationString = equation;
         this.rootEquation = new Equation(equation);
         reset();
     }
 
-    @Override
-    public String getExtremePoint() {
-        calculateExtremePoint();
-        if(minima == null && maxima == null){
-            return "No Extreme points found";
-        }
-        if(minima == null && maxima != null){
-            return "Maxima : " + maxima.toString();
-        }
-        if(maxima == null && minima != null){
-            return "Minima : " + minima.toString();
-        }
-        return "Minima : " + minima.toString() + "\n" + "Maxima : " + maxima.toString();
+    public String getEquationString() {
+        if(currentEquation == null) throw new NullPointerException("Current equation is null.");
+        return currentEquation.getEquationString();
     }
 
     @Override
-    public double[][] getDataArray() {
-        calculatePlotPoints(-10, 10, 0.01);
-        double dataArray[][] = new double[2][pointArrayList.size()];
+    public String getRootEquationString() {
+        return rootEquation.toString();
+    }
+
+    @Override
+    public String getDerivativeString() {
+        return currentEquation.getDerivativeString();
+    }
+
+    @Override
+    public String getNullPointString() {
+        reset();
+        calculateNullPoint(random.nextInt(10));
+        if(nullPoint == null) return "Null Point could not be calculated";
+        return nullPoint.toString();
+
+    }
+
+    private void calculateNullPoint(double randomPoint) {
+        this.currentEquation = new Equation(getDerivativeString());
+        double start = randomPoint;
+        for (int i = 0; i < 200; i++) {
+            if (currentEquation.calculateValue(start) == 0) throw new IllegalStateException("Division by Zero");
+            double x1 = start - rootEquation.calculateValue(start) / currentEquation.calculateValue(start);
+            if (Math.abs(start-x1) < 0.000001) {
+                this.nullPoint = new Point(Math.round(x1 * 1000.0) / 1000.0, Math.round(rootEquation.calculateValue(x1) * 1000.0) / 1000.0);
+                return;
+            }
+            start = x1;
+        }
+    }
+    @Override
+    public String getMaximaString() {
+        reset();
+        for (int i = -10; i < 10; i++) {
+            calculateMaxima(i);
+            if(maxima != null) break;
+        }
+        if(maxima == null) return "Maxima could not be calculated";
+        return maxima.toString();
+    }
+
+    private void calculateMaxima(double start){
+        currentEquation =  new Equation(rootEquation.getDerivativeString());
+        KurvenDiskussion kd = new KurvenDiskussion(currentEquation.getEquationString());
+
+        kd.calculateNullPoint(start);
+        Point nullPoint = kd.nullPoint;
+        if(nullPoint == null) return;
+        currentEquation = new Equation(getDerivativeString());
+        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
+
+        if(calcuatedX < 0){
+            maxima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
+        }
+    }
+
+    @Override
+    public String getMinimaString() {
+        reset();
+        for (int i = -10; i < 10; i++) {
+            calculateMinima(i);
+            if(minima != null) break;
+        }
+        if(minima == null) return "Minima could not be calculated";
+        return minima.toString();
+    }
+
+    private void calculateMinima(double start){
+        currentEquation =  new Equation(rootEquation.getDerivativeString());
+        KurvenDiskussion kd = new KurvenDiskussion(currentEquation.getEquationString());
+
+        kd.calculateNullPoint(start);
+        Point nullPoint = kd.nullPoint;
+        if(nullPoint == null) return;
+        currentEquation = new Equation(getDerivativeString());
+        double calcuatedX = currentEquation.calculateValue(nullPoint.getX());
+
+        if(calcuatedX > 0){
+            minima = new Point(nullPoint.getX(), rootEquation.calculateValue(nullPoint.getX()));
+        }
+
+    }
+
+    @Override
+    public double[][] getPlotData(double from, double to, double step) {
+        ArrayList <Point> pointArrayList = new ArrayList<>();
+        for(double i = from; i <= to; i = i + step){
+            pointArrayList.add(new Point(i, rootEquation.calculateValue(i)));
+        }
+        double [][] dataArr = new double[2][pointArrayList.size()];
         int index = 0;
         for(Point p : pointArrayList){
-            dataArray[0][index] = p.getX();
-            dataArray[1][index] = p.getY();
+            dataArr[0][index] = Math.round(p.getX() * 100.0)/100.0 ;
+            dataArr[1][index] = Math.round(p.getY() * 100.0)/100.0;
             index++;
         }
-        return dataArray;
+        return dataArr;
     }
 
-    public void calculatePlotPoints(double from, double to, double step) {
-        if(pointArrayList == null){
-            pointArrayList = new ArrayList<>();
-        }
-        else{
-            while(pointArrayList.size() > 0){
-                pointArrayList.remove(0);
+    @Override
+    public void setEquation(String equationString) {
+        this.rootEquationString = equationString;
+        this.rootEquation = new Equation(this.rootEquationString);
+        reset();
+    }
+
+    private void reset(){
+        this.currentEquation = new Equation(rootEquationString);
+        this.currentEquationString = rootEquationString;
+        this.nullPoint = null;
+        this.maxima = null;
+        this.minima = null;
+    }
+
+    public void hardreset() {
+        rootEquationString = null;
+        rootEquation = null;
+        reset();
+    }
+
+    @Override
+    public String kurvendiskussion() {
+        ArrayList <Point> nullStellen = new ArrayList<>();
+        ArrayList <Point> maxStellen = new ArrayList<>();
+        ArrayList <Point> minStellen = new ArrayList<>();
+        for(int i = -10; i <=10; i++){
+            reset();
+            nullPoint = null;
+            try {
+                calculateNullPoint(i);
             }
+            catch (IllegalStateException e){
+
+            }
+            if(nullPoint != null){
+                Point p = new Point(nullPoint.getX(), nullPoint.getY() );
+                if (nullStellen.contains(p)==false){
+                    nullStellen.add(p);
+                }
+            }
+            reset();
+            maxima = null;
+            try {
+                calculateMaxima(i);
+            }
+            catch (IllegalStateException e){
+
+            }
+            if(maxima != null){
+                Point p = new Point(maxima.getX(), maxima.getY() );
+                if(maxStellen.contains(p) == false){
+                    maxStellen.add(p);
+                }
+            }
+            reset();
+            minima = null;
+            try {
+                calculateMinima(i);
+            }
+            catch (IllegalStateException e){
+
+            }
+            if(minima != null){
+                Point p = new Point(minima.getX(), minima.getY() );
+                if(minStellen.contains(p) == false){
+                    minStellen.add(p);
+                }
+            }
+
         }
 
-        for(double i = from; i <= to; i = i + step){
-            Point point = new Point(Math.round(i *1000.0)/1000.0, Math.round(currentEquation.calculateValue(i) *1000.0)/1000.0 );
-            pointArrayList.add(point);
+        StringBuffer kurvenDis = new StringBuffer();
+        for(Point p : nullStellen){
+            kurvenDis.append("NULL  : " + p.toString() + "\n");
         }
+        for(Point p : minStellen){
+            kurvenDis.append("MIN   : " + p.toString() + "\n");
+        }
+        for(Point p : maxStellen){
+            kurvenDis.append("MAX   : " + p.toString() + "\n");
+        }
+
+        return kurvenDis.toString();
     }
+
 }
