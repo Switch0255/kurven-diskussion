@@ -190,7 +190,6 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         for(int i=0; i<200; i++){
             if(currentEquation.calculateValue(start)==0) throw new IllegalStateException("Division by Zero");
             double x1 = start - rootEquation.calculateValue(start) / currentEquation.calculateValue(start);
-            System.out.println("X1 : " + x1 + " -- start : " +start);
             if(Math.round(x1*1000.0)/1000.0  == Math.round(start*1000.0)/1000.0){
                 this.nullStelle = new Point(Math.round(x1*1000.0)/1000.0, Math.round(rootEquation.calculateValue(x1) *1000.0)/1000.0 );
                 return;
@@ -266,7 +265,6 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         for(Point p : pointArrayList){
             dataArray[0][index] = p.getX();
             dataArray[1][index] = p.getY();
-            System.out.println(p.getX() + " " + p.getY());
             index++;
         }
         return dataArray;

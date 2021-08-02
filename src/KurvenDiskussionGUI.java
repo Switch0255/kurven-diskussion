@@ -6,6 +6,13 @@ import org.knowm.xchart.QuickChart;
 import org.knowm.xchart.SwingWrapper;
 import org.knowm.xchart.XYChart;
 
+/*
+Before Starting, download the XY Chart from https://knowm.org/open-source/XChart/
+ */
+
+/**
+ * GUI For the class KurvenDiskussion
+ */
 public class KurvenDiskussionGUI {
 
     private KurvenDiskussionInterface kd;
@@ -20,6 +27,10 @@ public class KurvenDiskussionGUI {
     private JButton btn_calculateMinima;
     private XYChart chart;
     private SwingWrapper<XYChart> sw;
+
+    public JFrame getFrame() {
+        return frame;
+    }
 
     public KurvenDiskussionGUI(){
         initialize();
@@ -135,19 +146,7 @@ public class KurvenDiskussionGUI {
 
     }
 
-    public static void main(String[] args) {
-        EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                try {
-                    KurvenDiskussionGUI window = new KurvenDiskussionGUI();
-                    window.frame.setVisible(true);
 
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-    }
 
 
 }
