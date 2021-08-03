@@ -6,6 +6,9 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     private Point nullPoint;
     private Point maxima;
     private Point minima;
+    private ArrayList<Point> nullPointList;
+    private ArrayList<Point> maxPointList;
+    private ArrayList<Point> minPointList;
     private String rootEquationString;
     private EquationInterface rootEquation;
     private String currentEquationString;
@@ -49,6 +52,30 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         return currentEquation.getDerivativeString();
     }
 
+
+
+    private void calculateNullPointAll(){
+        this.currentEquation = new Equation(rootEquation.getDerivativeString());
+        if(nullPointList == null) nullPointList = new ArrayList<>();
+        while (nullPointList.isEmpty() == false) nullPointList.remove(0);
+        for(int i = -10; i<=10; i++){
+            double x = i;
+            for(int j = 0; j< 200; j++){
+                if(currentEquation.calculateValue(i) == 0) continue;
+                double x1 = x - rootEquation.calculateValue(x)/currentEquation.calculateValue(x);
+                if(Math.abs(x-x1) < 0.000001){
+                    Point np = new Point(Math.round(x1 * 1000.0) / 1000.0, Math.round(rootEquation.calculateValue(x1) * 1000.0) / 1000.0);
+                    if(nullPointList.contains(np) == false) nullPointList.add(np);
+                    this.nullPoint = np;
+                    break;
+                }
+                x = x1;
+            }
+        }
+    }
+
+
+
     /**
      * Retuns the String of Local Null Points of the equation via Newtons Method
      * @return
@@ -56,11 +83,18 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     @Override
     public String getNullPointString() {
         reset();
-        calculateNullPoint(random.nextInt(10));                        // Randomly select the point to start the search
+//        calculateNullPoint(random.nextInt(10));                        // Randomly select the point to start the search
+        calculateNullPointAll();
         if(nullPoint == null) return "Null Point could not be calculated";
-        return nullPoint.toString();
+        StringBuffer sb = new StringBuffer("Null Points : \n");
+        for(Point p : nullPointList){
+            sb.append(p.toString() + " \n");
+        }
+        return sb.toString();
 
     }
+
+
 
     /**
      * Calculate the Null Point of the Equation and sets the field nullPoint
@@ -95,12 +129,33 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         reset();
         // search for maxima from in range of -10 to +10
         // stop when a local maxima is found
+        /*
         for (int i = -10; i < 10; i++) {
             calculateMaxima(i);
             if(maxima != null) break;
         }
-        if(maxima == null) return "Maxima could not be calculated";
-        return maxima.toString();
+         */
+        calculateAllMaxima();
+        if(maxPointList == null || maxPointList.size() == 0) return "Maxima could not be calculated";
+
+        StringBuffer sb = new StringBuffer("Max Points : \n");
+        for(Point p : maxPointList){
+            sb.append(p.toString() + " \n");
+        }
+
+        return sb.toString();
+    }
+
+    private void calculateAllMaxima(){
+        if(maxPointList == null) maxPointList = new ArrayList<>();
+        while(maxPointList.size() > 0) maxPointList.remove(0);
+        for(int i = -10; i <= 10; i++){
+            maxima = null;
+            calculateMaxima(i);
+            if(maxima != null){
+                if(maxPointList.contains(maxima)) maxPointList.add(new Point(maxima.getX(), maxima.getY()));
+            }
+        }
     }
 
     /**

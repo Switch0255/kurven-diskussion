@@ -121,11 +121,20 @@ public class KurvenDiskussionGUI {
                         @Override
                         public void run() {
                             double [][] dataArray = kd.getPlotData(-10, 10, 0.1);
-                            // Create Chart
-                            chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
-                            // Show it
-                            SwingWrapper<XYChart> sw = new SwingWrapper<XYChart>(chart);
-                            sw.displayChart();
+                            try{
+                                if(chart == null){
+                                    chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
+                                    sw = new SwingWrapper<XYChart>(chart);
+                                    sw.displayChart();
+                                }
+                                else {
+                                    chart.addSeries(kd.getRootEquationString(), dataArray[0], dataArray[1]);
+                                    sw.repaintChart();
+                                }
+                            }
+                            catch (IllegalArgumentException iae){
+                                JOptionPane.showMessageDialog(frame, iae.getMessage());
+                            }
                         }
                     });
                     t.start();
@@ -137,6 +146,7 @@ public class KurvenDiskussionGUI {
             }
         });
 
+        /*
         JButton btn_kd = new JButton("Discuss");
         btn_kd.addActionListener(new ActionListener() {
             @Override
@@ -147,24 +157,30 @@ public class KurvenDiskussionGUI {
                     @Override
                     public void run() {
                         double [][] dataArray = kd.getPlotData(-10, 10, 0.1);
-                        // Create Chart
-                        chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
-                        // Show it
-                        SwingWrapper<XYChart> sw = new SwingWrapper<XYChart>(chart);
-                        sw.displayChart();
+                        if(chart == null){
+                            chart = QuickChart.getChart("Simple XChart Graph of the Equation", "X-Value", "Y-Value", kd.getRootEquationString(), dataArray[0], dataArray[1]);
+                            SwingWrapper<XYChart> sw = new SwingWrapper<XYChart>(chart);
+                            sw.displayChart();
+                        }
+                        else {
+                            chart.addSeries(kd.getRootEquationString(), dataArray[0], dataArray[1]);
+                            sw.repaintChart();
+                        }
                     }
                 });
                 t.start();
             }
         });
 
+         */
         frame.getContentPane().add(equationInputField);
         frame.getContentPane().add(btn_calculateNullPoints);
         frame.getContentPane().add(btn_calculateGraph);
         frame.getContentPane().add(btn_calculateMaxima);
         frame.getContentPane().add(btn_calculateMinima);
-        frame.getContentPane().add(btn_kd);
+//        frame.getContentPane().add(btn_kd);
         frame.getContentPane().add(outputLabel);
+
 
     }
 
