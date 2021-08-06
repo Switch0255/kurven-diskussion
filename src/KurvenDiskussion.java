@@ -52,8 +52,6 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         return currentEquation.getDerivativeString();
     }
 
-
-
     private void calculateNullPointAll(){
         this.currentEquation = new Equation(rootEquation.getDerivativeString());
         if(nullPointList == null) nullPointList = new ArrayList<>();
@@ -74,8 +72,6 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         }
     }
 
-
-
     /**
      * Retuns the String of Local Null Points of the equation via Newtons Method
      * @return
@@ -93,8 +89,6 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         return sb.toString();
 
     }
-
-
 
     /**
      * Calculate the Null Point of the Equation and sets the field nullPoint
