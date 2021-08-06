@@ -19,17 +19,22 @@ public class EquationPart implements EquationPartInterface{
      * Initializes the field of the class
      */
     private void initialize(){
-        char [] equationPartStringCharArr = equationPartString.toCharArray();   // Turn the equation to char array
+        char [] equationPartStringCharArr = equationPartString.toCharArray();
+        // Turn the equation to char array
         StringBuffer constant = new StringBuffer("");
         StringBuffer powerVariable = new StringBuffer("");
         boolean variableFound = false;
         boolean powerFound = false;
 
         for(char c : equationPartStringCharArr){
-            if((Character.isDigit(c) || c =='-' || c == '.') && !variableFound) constant.append(c);                         // if the element is a number, and the variable has not been found yet, consider element as a part of constant of the equation
-            if((Character.isDigit(c) || c =='-' || c == '.') && variableFound && powerFound) powerVariable.append(c);       // if the element is a number, and the variable has been found, consider the element as a part of the power of the variable
-            if(c == '^') powerFound = true;                                                                                 // Signal for the start of power for the variable
-            if(Character.isLetter(c)){                                                                                      // if the element of a letter, variable has been found and initialized
+            if((Character.isDigit(c) || c =='-' || c == '.') && !variableFound) constant.append(c);
+            // if the element is a number, and the variable has not been found yet, consider element as a part of constant of the equation
+            if((Character.isDigit(c) || c =='-' || c == '.') && variableFound && powerFound) powerVariable.append(c);
+            // if the element is a number, and the variable has been found, consider the element as a part of the power of the variable
+            if(c == '^') powerFound = true;
+            // Signal for the start of power for the variable
+            if(Character.isLetter(c)){
+                // if the element of a letter, variable has been found and initialized
                 variable = c;
                 variableFound = true;
             }

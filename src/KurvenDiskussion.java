@@ -130,7 +130,7 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         }
          */
         calculateAllMaxima();
-        if(maxPointList == null || maxPointList.size() == 0) return "Maxima could not be calculated";
+        if(maxPointList.size() == 0 || maxPointList == null) return "Maxima could not be calculated";
 
         StringBuffer sb = new StringBuffer("Max Points : \n");
         for(Point p : maxPointList){
@@ -146,9 +146,7 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
         for(int i = -10; i <= 10; i++){
             maxima = null;
             calculateMaxima(i);
-            if(maxima != null){
-                if(maxPointList.contains(maxima)) maxPointList.add(new Point(maxima.getX(), maxima.getY()));
-            }
+            if(maxima != null && maxPointList.contains(maxima)==false) maxPointList.add(new Point(maxima.getX(), maxima.getY()));
         }
     }
 
@@ -184,16 +182,23 @@ public class KurvenDiskussion implements KurvenDiskussionInterface{
     @Override
     public String getMinimaString() {
         reset();
-        // search for minima from in range of -10 to +10
-        // stop when a local minima is found
-        for (int i = -10; i < 10; i++) {
-            calculateMinima(i);
-            if(minima != null) break;
-        }
-        if(minima == null) return "Minima could not be calculated";
-        return minima.toString();
+        calculateAllMinima();
+        if(minPointList.size() == 0 || minPointList == null) return "Minima could not be calculated";
+        StringBuffer sb = new StringBuffer("Minima Points : \n");
+        for(Point p : minPointList) sb.append(p.toString() + " \n");
+        return sb.toString();
     }
-
+    private void calculateAllMinima(){
+        if(minPointList == null) minPointList = new ArrayList<>();
+        while(maxPointList.size() > 0) minPointList.remove(0);
+        for(int i = -10; i <= 10; i++){
+            minima = null;
+            calculateMinima(i);
+            if(minima != null){
+                if(minPointList.contains(minima)==false) minPointList.add(new Point(minima.getX(), minima.getY()));
+            }
+        }
+    }
     private void calculateMinima(double start){
         // Current equation is root equation (reset() is used in getMaximaString())
         // Current equation is the derivation of the root equation
